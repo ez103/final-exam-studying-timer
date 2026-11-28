@@ -1,0 +1,11 @@
+# build output
+*.exe
+build/
+dist/
+*.spec
+__pycache__/
+
+# personal data
+past semesters/
+*.tmp
+*.corrupt.json
