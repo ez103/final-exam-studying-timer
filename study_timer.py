@@ -203,155 +203,7 @@ class Store:
         return [(d, {k: v for k, v in self.data["log"].get(d, {}).items() if k in ids}) for d in last_days(n)]
 
 
-# ----------------------------------------------------------------------------- themes
-
-THEME = {
-    "modern": dict(font="Segoe UI", text=QColor("#1c1c1e"), muted=QColor("#8a8a8e"),
-                   track=QColor("#ececea"), grid=QColor("#efefed"), panel=QColor("#ffffff"),
-                   bg=QColor("#f5f5f3")),
-    "aero": dict(font="Trebuchet MS", text=QColor("#0b3553"), muted=QColor("#3d6d8c"),
-                 track=QColor(150, 200, 230, 110), grid=QColor(110, 170, 210, 80),
-                 panel=QColor(255, 255, 255), bg=QColor("#7fd0f5")),
-}
-
-QSS_MODERN = """
-* { font-family: "Segoe UI Variable Text", "Segoe UI"; color: #1c1c1e; font-size: 13px; }
-QWidget#root { background: #f5f5f3; }
-QLabel { background: transparent; }
-QFrame#card, QFrame#panel { background: #ffffff; border: 1px solid #e6e6e3; border-radius: 12px; }
-QFrame#card[running="true"] { border: 1.5px solid #1c1c1e; }
-QFrame#header { background: transparent; border: none; }
-QLabel#titleLabel { font-size: 22px; font-weight: 600; }
-QLabel#subtle, QLabel#cardSub, QLabel#hint, QLabel#legendTime, QLabel#empty { color: #8a8a8e; font-size: 12px; }
-QLabel#empty { font-size: 14px; }
-QLabel#bigTotal { font-size: 30px; font-weight: 600; }
-QLabel#capLabel { color: #8a8a8e; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
-QLabel#status { color: #8a8a8e; font-size: 12px; }
-QLabel#status[running="true"] { color: #1c1c1e; }
-QLabel#cardName { font-size: 15px; font-weight: 600; }
-QLabel#cardTime { font-family: "Segoe UI Variable Display", "Segoe UI"; font-size: 36px; font-weight: 300; }
-QLabel#panelTitle { font-size: 15px; font-weight: 600; }
-QLabel#legendName { font-size: 13px; }
-QLabel#legendPct { font-size: 13px; font-weight: 600; }
-QPushButton { border: 1px solid #dcdcd8; background: #ffffff; border-radius: 8px; padding: 7px 14px; }
-QPushButton:hover { background: #f0f0ee; }
-QPushButton#primaryBtn { background: #1c1c1e; color: #ffffff; border: none; font-weight: 600; }
-QPushButton#primaryBtn:hover { background: #3a3a3c; }
-QPushButton#startBtn { background: #1c1c1e; color: #ffffff; border: 1px solid #1c1c1e; min-width: 84px; font-weight: 600; }
-QPushButton#startBtn:hover { background: #3a3a3c; }
-QPushButton#startBtn[running="true"] { background: #ffffff; color: #1c1c1e; }
-QPushButton#startBtn[running="true"]:hover { background: #f0f0ee; }
-QPushButton#iconBtn { border: none; background: transparent; font-size: 18px; padding: 0px 6px; color: #8a8a8e; }
-QPushButton#iconBtn:hover { color: #1c1c1e; background: #f0f0ee; }
-QPushButton#iconBtn:disabled { color: #d5d5d2; background: transparent; }
-QPushButton#linkBtn { border: none; background: transparent; font-weight: 600; padding: 4px; }
-QPushButton#linkBtn:hover { background: #f0f0ee; }
-QFrame#seg { background: #ececea; border: none; border-radius: 9px; }
-QPushButton#segBtn { border: none; background: transparent; color: #6e6e73; padding: 5px 12px; border-radius: 7px; }
-QPushButton#segBtn:hover { color: #1c1c1e; }
-QPushButton#segBtn:checked { background: #ffffff; color: #1c1c1e; font-weight: 600; }
-QScrollArea { background: transparent; border: none; }
-QScrollArea > QWidget > QWidget { background: transparent; }
-QScrollBar:vertical { width: 8px; background: transparent; margin: 2px; }
-QScrollBar::handle:vertical { background: #d5d5d2; border-radius: 4px; min-height: 30px; }
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
-QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
-QMenu { background: #ffffff; border: 1px solid #e0e0dd; border-radius: 8px; padding: 4px; }
-QMenu::item { padding: 6px 22px 6px 12px; border-radius: 5px; }
-QMenu::item:selected { background: #f0f0ee; }
-QMenu::separator { height: 1px; background: #ececea; margin: 4px 6px; }
-QDialog, QMessageBox, QInputDialog { background: #ffffff; }
-QLineEdit, QSpinBox { border: 1px solid #dcdcd8; border-radius: 6px; padding: 5px 8px; background: #ffffff; }
-QLineEdit:focus, QSpinBox:focus { border-color: #1c1c1e; }
-QToolTip { background: #1c1c1e; color: #ffffff; border: none; padding: 4px 8px; }
-"""
-
-_GLOSS = "qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {a}, stop:0.49 {b}, stop:0.5 {c}, stop:1 {d})"
-
-
-def gloss(a, b, c, d):
-    return _GLOSS.format(a=a, b=b, c=c, d=d)
-
-
-QSS_AERO = f"""
-* {{ font-family: "Segoe UI", "Tahoma"; color: #0b3553; font-size: 13px; }}
-QWidget#root {{ background: transparent; }}
-QLabel {{ background: transparent; }}
-QFrame#card, QFrame#panel {{
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,240),
-                stop:0.45 rgba(255,255,255,175), stop:1 rgba(214,243,255,160));
-    border: 1px solid rgba(255,255,255,250); border-radius: 18px; }}
-QFrame#card[running="true"] {{
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(255,255,255,250),
-                stop:0.45 rgba(235,252,255,215), stop:1 rgba(170,234,255,200));
-    border: 2px solid #2ec4ff; }}
-QFrame#header {{
-    background: {gloss("rgba(255,255,255,215)", "rgba(255,255,255,130)", "rgba(255,255,255,75)", "rgba(255,255,255,125)")};
-    border: 1px solid rgba(255,255,255,235); border-radius: 20px; }}
-QLabel#titleLabel {{ font-family: "Trebuchet MS"; font-size: 26px; font-weight: bold; color: #08507f; }}
-QLabel#subtle, QLabel#cardSub, QLabel#hint, QLabel#legendTime {{ color: #3d6d8c; font-size: 12px; }}
-QLabel#empty {{ font-family: "Trebuchet MS"; color: #ffffff; font-size: 17px; font-weight: bold; }}
-QLabel#bigTotal {{ font-family: "Trebuchet MS"; font-size: 30px; font-weight: bold; color: #0d6e2a; }}
-QLabel#capLabel {{ font-family: "Trebuchet MS"; color: #2f6f96; font-size: 11px; font-weight: bold; }}
-QLabel#status {{ color: #3d6d8c; font-size: 12px; font-style: italic; }}
-QLabel#status[running="true"] {{ color: #0d6e2a; font-weight: bold; font-style: normal; }}
-QLabel#cardName {{ font-family: "Trebuchet MS"; font-size: 16px; font-weight: bold; color: #08446c; }}
-QLabel#cardTime {{ font-family: "Trebuchet MS"; font-size: 36px; font-weight: bold; color: #0b3553; }}
-QLabel#panelTitle {{ font-family: "Trebuchet MS"; font-size: 16px; font-weight: bold; color: #08446c; }}
-QLabel#legendName {{ font-size: 13px; }}
-QLabel#legendPct {{ font-family: "Trebuchet MS"; font-size: 13px; font-weight: bold; }}
-QPushButton {{
-    background: {gloss("#ffffff", "#e8f5fd", "#cbe7f8", "#eaf7ff")};
-    border: 1px solid #7fb2d6; border-radius: 12px; padding: 6px 14px; color: #0b3553; }}
-QPushButton:hover {{ background: {gloss("#ffffff", "#eefaff", "#b4e1ff", "#e0f5ff")}; border-color: #2e9fe6; }}
-QPushButton:pressed {{ background: {gloss("#b4e1ff", "#cdeeff", "#e2f6ff", "#ffffff")}; }}
-QPushButton#primaryBtn {{
-    background: {gloss("#c6ecff", "#61c6f7", "#1a9de6", "#5ed2ff")};
-    border: 1px solid #0b72b5; border-radius: 15px; color: #ffffff; font-weight: bold;
-    font-family: "Trebuchet MS"; font-size: 14px; padding: 7px 18px; }}
-QPushButton#primaryBtn:hover {{ background: {gloss("#dcf4ff", "#7fd3fb", "#27aef5", "#7fe0ff")}; }}
-QPushButton#primaryBtn:pressed {{ background: {gloss("#1a9de6", "#3db3f0", "#61c6f7", "#9fe0ff")}; }}
-QPushButton#startBtn {{
-    background: {gloss("#d6f8b8", "#86dc5e", "#4bb823", "#8ee96a")};
-    border: 1px solid #2c8510; border-radius: 15px; color: #ffffff; font-weight: bold;
-    font-family: "Trebuchet MS"; font-size: 14px; min-width: 84px; padding: 7px 16px; }}
-QPushButton#startBtn:hover {{ background: {gloss("#e6ffd0", "#9be873", "#56c92b", "#a2f27f")}; }}
-QPushButton#startBtn[running="true"] {{
-    background: {gloss("#ffe6b3", "#ffb84d", "#ff9000", "#ffc870")}; border-color: #bf6500; }}
-QPushButton#startBtn[running="true"]:hover {{ background: {gloss("#fff0cc", "#ffc566", "#ffa020", "#ffd38a")}; }}
-QPushButton#iconBtn {{
-    background: {gloss("#ffffff", "#eef8ff", "#d4ecfb", "#f2faff")};
-    border: 1px solid #9cc6e2; border-radius: 11px; font-size: 14px; padding: 0px 7px; min-height: 20px; }}
-QPushButton#iconBtn:disabled {{ color: #a9c6da; background: rgba(255,255,255,90); border-color: #c4dceb; }}
-QPushButton#linkBtn {{ background: transparent; border: 1px solid transparent; border-radius: 10px;
-    font-family: "Trebuchet MS"; font-weight: bold; color: #08446c; padding: 4px; }}
-QPushButton#linkBtn:hover {{ background: rgba(255,255,255,150); border-color: rgba(255,255,255,230); }}
-QFrame#seg {{ background: rgba(255,255,255,110); border: 1px solid rgba(255,255,255,220); border-radius: 13px; }}
-QPushButton#segBtn {{ background: transparent; border: 1px solid transparent; border-radius: 11px;
-    padding: 4px 12px; color: #2f5f80; }}
-QPushButton#segBtn:hover {{ background: rgba(255,255,255,140); }}
-QPushButton#segBtn:checked {{
-    background: {gloss("#c6ecff", "#61c6f7", "#1a9de6", "#5ed2ff")};
-    border: 1px solid #0b72b5; color: #ffffff; font-weight: bold; }}
-QScrollArea {{ background: transparent; border: none; }}
-QScrollArea > QWidget > QWidget {{ background: transparent; }}
-QScrollBar:vertical {{ width: 12px; background: rgba(255,255,255,90); border-radius: 6px; margin: 2px; }}
-QScrollBar::handle:vertical {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #9fe0ff, stop:0.5 #3eb1ef, stop:1 #1c8fd6);
-    border: 1px solid #1a7fc0; border-radius: 5px; min-height: 30px; }}
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
-QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
-QMenu {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #ffffff, stop:1 #e4f4fd);
-    border: 1px solid #7fb2d6; border-radius: 6px; padding: 4px; }}
-QMenu::item {{ padding: 6px 22px 6px 12px; border: 1px solid transparent; border-radius: 4px; }}
-QMenu::item:selected {{ background: {gloss("#f2fbff", "#d5effd", "#bfe5fb", "#dff3ff")}; border: 1px solid #7fc4ea; }}
-QMenu::separator {{ height: 1px; background: #b8d9ee; margin: 4px 6px; }}
-QDialog, QMessageBox, QInputDialog {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #ffffff, stop:1 #d9f1fd); }}
-QLineEdit, QSpinBox {{ border: 1px solid #7fb2d6; border-radius: 4px; padding: 4px 6px;
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #eef7fc, stop:0.3 #ffffff); }}
-QLineEdit:focus, QSpinBox:focus {{ border-color: #2e9fe6; }}
-QToolTip {{ background: #ffffe8; color: #0b3553; border: 1px solid #7fb2d6; padding: 3px 6px; }}
-"""
+from themes import THEME, THEME_ORDER, paint_background, paint_orb, qss_for
 
 
 # ----------------------------------------------------------------------------- painted widgets
@@ -368,29 +220,6 @@ class ThemeAware:
         return THEME[self.tname]
 
 
-def paint_orb(p: QPainter, rect: QRectF, color: QColor, aero: bool):
-    if not aero:
-        p.setPen(Qt.NoPen)
-        p.setBrush(color)
-        p.drawEllipse(rect)
-        return
-    g = QRadialGradient(rect.center() + QPointF(-rect.width() * 0.15, -rect.height() * 0.2), rect.width() * 0.65)
-    g.setColorAt(0, color.lighter(150))
-    g.setColorAt(0.6, color)
-    g.setColorAt(1, color.darker(140))
-    p.setPen(QPen(color.darker(160), 0.8))
-    p.setBrush(g)
-    p.drawEllipse(rect)
-    hl = QRectF(rect.left() + rect.width() * 0.18, rect.top() + rect.height() * 0.06,
-                rect.width() * 0.64, rect.height() * 0.45)
-    lg = QLinearGradient(hl.topLeft(), hl.bottomLeft())
-    lg.setColorAt(0, QColor(255, 255, 255, 220))
-    lg.setColorAt(1, QColor(255, 255, 255, 0))
-    p.setPen(Qt.NoPen)
-    p.setBrush(lg)
-    p.drawEllipse(hl)
-
-
 class ColorDot(QWidget, ThemeAware):
     def __init__(self, color, size=16):
         super().__init__()
@@ -404,7 +233,7 @@ class ColorDot(QWidget, ThemeAware):
     def paintEvent(self, e):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        paint_orb(p, QRectF(1, 1, self.width() - 2, self.height() - 2), self.color, self.tname == "aero")
+        paint_orb(p, QRectF(1, 1, self.width() - 2, self.height() - 2), self.color, self.t["gloss"])
 
 
 class PercentBar(QWidget, ThemeAware):
@@ -424,7 +253,7 @@ class PercentBar(QWidget, ThemeAware):
     def paintEvent(self, e):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        aero = self.tname == "aero"
+        aero = self.t["gloss"]
         r = QRectF(0.5, 0.5, self.width() - 1, self.height() - 1)
         rad = r.height() / 2
         p.setPen(QPen(QColor(120, 175, 210, 160), 1) if aero else Qt.NoPen)
@@ -462,7 +291,7 @@ class DonutChart(QWidget, ThemeAware):
     def paintEvent(self, e):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        aero = self.tname == "aero"
+        aero = self.t["gloss"]
         side = min(self.width(), self.height()) - 8
         outer = QRectF((self.width() - side) / 2, (self.height() - side) / 2, side, side)
         thick = side * 0.17
@@ -551,7 +380,7 @@ class WeekChart(QWidget, ThemeAware):
             return
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        aero = self.tname == "aero"
+        aero = self.t["gloss"]
         t = self.t
         label_h, top_pad = 18, 16
         area = QRectF(4, top_pad, self.width() - 8, self.height() - label_h - top_pad)
@@ -578,7 +407,7 @@ class WeekChart(QWidget, ThemeAware):
             if dkey == self.selected:  # highlight the day shown in the breakdown
                 hl = QRectF(area.left() + slot * i + 2, 0, slot - 4, self.height())
                 p.setPen(QPen(QColor(255, 255, 255, 230), 1) if aero else Qt.NoPen)
-                p.setBrush(QColor(255, 255, 255, 120) if aero else QColor(0, 0, 0, 14))
+                p.setBrush(self.t["hl"])
                 p.drawRoundedRect(hl, 7, 7)
             # day label
             is_today = dkey == today
@@ -621,89 +450,25 @@ class WeekChart(QWidget, ThemeAware):
 
 
 class Background(QWidget, ThemeAware):
-    """Root widget. Paints the flat modern background or the Frutiger Aero sky scene."""
+    """Root widget. Paints the current theme's background scene (cached until resize or theme change)."""
 
     def __init__(self):
         super().__init__()
         self.setObjectName("root")
-        rng = random.Random(11)
-        self.bubbles = [(rng.random(), rng.uniform(0.05, 0.9), rng.uniform(10, 60), rng.uniform(0.35, 1.0))
-                        for _ in range(28)]
+        self._cache, self._key = None, None
 
     def paintEvent(self, e):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        w, h = self.width(), self.height()
-        if self.tname != "aero":
-            p.fillRect(self.rect(), THEME["modern"]["bg"])
-            return
-        sky = QLinearGradient(0, 0, 0, h)
-        sky.setColorAt(0, QColor("#1683cf"))
-        sky.setColorAt(0.4, QColor("#5cc0f2"))
-        sky.setColorAt(0.72, QColor("#c4ecfc"))
-        sky.setColorAt(1, QColor("#effbff"))
-        p.fillRect(self.rect(), sky)
-
-        glow = QRadialGradient(QPointF(w * 0.85, -h * 0.05), max(w, h) * 0.6)
-        glow.setColorAt(0, QColor(255, 255, 255, 190))
-        glow.setColorAt(1, QColor(255, 255, 255, 0))
-        p.fillRect(self.rect(), glow)
-
-        # light swooshes
-        p.setBrush(Qt.NoBrush)
-        for i, (alpha, width, off) in enumerate([(45, 70, 0.0), (35, 28, 0.06), (60, 6, 0.11), (40, 3, 0.15)]):
-            path = QPainterPath()
-            path.moveTo(-50, h * (0.62 + off))
-            path.cubicTo(w * 0.3, h * (0.38 + off), w * 0.65, h * (0.85 + off), w + 50, h * (0.48 + off))
-            p.setPen(QPen(QColor(255, 255, 255, alpha), width, Qt.SolidLine, Qt.RoundCap))
-            p.drawPath(path)
-
-        # grassy hills
-        back = QPainterPath()
-        back.moveTo(0, h * 0.88)
-        back.cubicTo(w * 0.25, h * 0.80, w * 0.55, h * 0.84, w, h * 0.80)
-        back.lineTo(w, h)
-        back.lineTo(0, h)
-        back.closeSubpath()
-        bg = QLinearGradient(0, h * 0.8, 0, h)
-        bg.setColorAt(0, QColor("#bdf08a"))
-        bg.setColorAt(1, QColor("#58b83a"))
-        p.setPen(Qt.NoPen)
-        p.setBrush(bg)
-        p.drawPath(back)
-
-        front = QPainterPath()
-        front.moveTo(0, h * 0.90)
-        front.cubicTo(w * 0.35, h * 0.97, w * 0.6, h * 0.84, w, h * 0.92)
-        front.lineTo(w, h)
-        front.lineTo(0, h)
-        front.closeSubpath()
-        fg = QLinearGradient(0, h * 0.86, 0, h)
-        fg.setColorAt(0, QColor("#8fdc4f"))
-        fg.setColorAt(0.5, QColor("#4fb52c"))
-        fg.setColorAt(1, QColor("#2a8a22"))
-        p.setBrush(fg)
-        p.drawPath(front)
-        edge = QPainterPath()
-        edge.moveTo(0, h * 0.90)
-        edge.cubicTo(w * 0.35, h * 0.97, w * 0.6, h * 0.84, w, h * 0.92)
-        p.setBrush(Qt.NoBrush)
-        p.setPen(QPen(QColor(255, 255, 255, 150), 2))
-        p.drawPath(edge)
-
-        # bubbles
-        for bx, by, rad, a in self.bubbles:
-            c = QPointF(bx * w, by * h)
-            g = QRadialGradient(c, rad)
-            g.setColorAt(0, QColor(255, 255, 255, int(8 * a)))
-            g.setColorAt(0.75, QColor(255, 255, 255, int(35 * a)))
-            g.setColorAt(1, QColor(255, 255, 255, int(110 * a)))
-            p.setBrush(g)
-            p.setPen(QPen(QColor(255, 255, 255, int(150 * a)), 1))
-            p.drawEllipse(c, rad, rad)
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(255, 255, 255, int(170 * a)))
-            p.drawEllipse(c + QPointF(-rad * 0.38, -rad * 0.42), rad * 0.28, rad * 0.16)
+        dpr = self.devicePixelRatioF()
+        key = (self.tname, self.width(), self.height(), dpr)
+        if key != self._key:
+            pm = QPixmap(max(1, int(self.width() * dpr)), max(1, int(self.height() * dpr)))
+            pm.setDevicePixelRatio(dpr)
+            pm.fill(Qt.transparent)
+            qp = QPainter(pm)
+            paint_background(self.tname, qp, self.width(), self.height())
+            qp.end()
+            self._cache, self._key = pm, key
+        QPainter(self).drawPixmap(0, 0, self._cache)
 
 
 # ----------------------------------------------------------------------------- composite widgets
@@ -853,6 +618,8 @@ class MainWindow(QMainWindow):
         ThemeAware.win = self
         self.store = Store()
         self.theme_name = self.store.data.get("theme", "aero")
+        if self.theme_name not in THEME:
+            self.theme_name = "aero"
         self.range_idx = 0
         self.view_day = None  # None = follow today live; otherwise a day key like "2026-11-24"
         self.cards = {}
@@ -904,8 +671,11 @@ class MainWindow(QMainWindow):
 
         right = QVBoxLayout()
         right.setSpacing(8)
-        self.theme_seg = segmented(["Modern", "Aero"], self.set_theme_idx,
-                                   1 if self.theme_name == "aero" else 0)
+        self.theme_btn = QPushButton()
+        self.theme_btn.setObjectName("themeBtn")
+        self.theme_btn.setFocusPolicy(Qt.NoFocus)
+        self.theme_btn.setCursor(Qt.PointingHandCursor)
+        self.theme_btn.clicked.connect(self.show_theme_menu)
         add_btn = QPushButton("+  Add class")
         add_btn.setObjectName("primaryBtn")
         add_btn.setFocusPolicy(Qt.NoFocus)
@@ -921,7 +691,7 @@ class MainWindow(QMainWindow):
         top_right.setSpacing(8)
         top_right.addStretch(1)
         top_right.addWidget(more)
-        top_right.addWidget(self.theme_seg)
+        top_right.addWidget(self.theme_btn)
         right.addLayout(top_right)
         right.addWidget(add_btn, 0, Qt.AlignRight)
         hl.addLayout(right)
@@ -1017,19 +787,30 @@ class MainWindow(QMainWindow):
         self.autosave.start()
 
     # ----- theme
-    def set_theme_idx(self, idx):
-        self.theme_name = "aero" if idx == 1 else "modern"
+    def show_theme_menu(self):
+        m = QMenu(self)
+        for key in THEME_ORDER:
+            act = m.addAction(THEME[key]["label"])
+            act.setCheckable(True)
+            act.setChecked(key == self.theme_name)
+            act.triggered.connect(lambda _=False, k=key: self.set_theme(k))
+        m.exec(self.theme_btn.mapToGlobal(self.theme_btn.rect().bottomLeft()))
+
+    def set_theme(self, name):
+        self.theme_name = name
         self.store.data["theme"] = self.theme_name
         self.store.save()
         self.apply_theme()
 
     def apply_theme(self):
-        aero = self.theme_name == "aero"
-        self.setStyleSheet(QSS_AERO if aero else QSS_MODERN)
+        t = THEME[self.theme_name]
+        self.setStyleSheet(qss_for(self.theme_name))
+        self.theme_btn.setText(f"Theme: {t['label']}  ▾")
         for w in list(self.cards.values()) + self.panels:
-            if aero:
-                fx = QGraphicsDropShadowEffect(blurRadius=22, xOffset=0, yOffset=4)
-                fx.setColor(QColor(0, 60, 110, 70))
+            if t["shadow"]:
+                rgba, blur, dx, dy = t["shadow"]
+                fx = QGraphicsDropShadowEffect(blurRadius=blur, xOffset=dx, yOffset=dy)
+                fx.setColor(QColor(*rgba))
                 w.setGraphicsEffect(fx)
             else:
                 w.setGraphicsEffect(None)
@@ -1062,7 +843,7 @@ class MainWindow(QMainWindow):
             row.name.setText(c["name"])
         self.empty.setVisible(not classes)
         self.layout_cards(force=True)
-        if self.theme_name == "aero":
+        if THEME[self.theme_name]["shadow"]:
             self.apply_theme()
         self.refresh()
 
@@ -1202,7 +983,7 @@ class MainWindow(QMainWindow):
             pm.fill(Qt.transparent)
             p = QPainter(pm)
             p.setRenderHint(QPainter.Antialiasing)
-            paint_orb(p, QRectF(1, 1, 12, 12), QColor(col), self.theme_name == "aero")
+            paint_orb(p, QRectF(1, 1, 12, 12), QColor(col), THEME[self.theme_name]["gloss"])
             p.end()
             act = QAction(QIcon(pm), "✓" if col == cls["color"] else " ", colors)
             act.triggered.connect(lambda _=False, col=col: self.recolor(cid, col))

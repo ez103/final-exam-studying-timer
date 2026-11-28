@@ -1,6 +1,15 @@
 # Final Exam Studying Timer
 
-A desktop app with one stopwatch per class, built for studying for finals. It shows how long you've studied today, the time spent on each class, and what percentage of your time each class got. You can switch between a minimal **Modern** look and a 2000s **Frutiger Aero** look.
+A desktop app with one stopwatch per class, built for studying for finals. It shows how long you've studied today, the time spent on each class, and what percentage of your time each class got.
+
+## Themes
+Pick a theme from the **Theme ▾** button at the top right:
+- **Modern**: plain and minimal
+- **Frutiger Aero**: 2000s glossy glass, sky and bubbles
+- **Christmas**: snowy night with a tree, snowman, gingerbread house, cookies, candy canes, and Santa
+- **Night Drive**: 80s synthwave with a neon grid, striped sun, city skyline, and palm trees
+- **Surrealist**: a dreamlike desert with melting clocks and long-legged elephants
+- **UT Austin**: burnt orange, with the Tower at dusk, bats, and bluebonnets
 
 ## Features
 - One stopwatch per class. Starting one class pauses the others.
